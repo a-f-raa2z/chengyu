@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>生僻字消消乐</title>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<div class="game-container">
+    <h1>生僻字消消乐</h1>
+    <div class="score">已消除：<span id="score">0</span> 对生僻字</div>
+    <div class="tiles-container" id="tilesContainer"></div>
+    <div class="selected-words" id="selectedWords"></div>
+    <div class="tools">
+        <button class="tool-btn" id="undoBtn"   onclick="undo()">撤销(1)</button>
+        <button class="tool-btn" id="shuffleBtn" onclick="shuffleTiles()">打乱(1)</button>
+    </div>
+    <button class="history-btn" onclick="showHistory()">查看消除历史</button>
+</div>
+<div class="modal" id="historyModal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeHistory()">&times;</span>
+        <h2>已消除的生僻字</h2>
+        <div id="idiomHistory"></div>
+    </div>
+</div>
+<div class="win-message" id="winMessage">
+    <h2>🎉 恭喜通关！</h2>
+    <p>共消除 <span id="finalScore">0</span> 对生僻字</p>
+    <button class="history-btn" onclick="resetGame()">再来一局</button>
+</div>
+<script src="shengpizi_audio.js"></script>
+<script src="shengpizi.js"></script>
+<script src="shengpizi_main.js"></script>
+</body>
+</html> 

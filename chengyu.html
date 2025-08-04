@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>成语大师</title>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<div class="game-container">
+    <h1>成语大师</h1>
+    <div class="score">已消除：<span id="score">0</span> 个成语</div>
+    <div class="tiles-container" id="tilesContainer"></div>
+    <div class="selected-words" id="selectedWords"></div>
+
+    <!-- 道具 -->
+    <div class="tools">
+        <button class="tool-btn" id="undoBtn"   onclick="undo()">撤销(3)</button>
+        <button class="tool-btn" id="shuffleBtn" onclick="shuffleTiles()">打乱(3)</button>
+    </div>
+
+    <button class="history-btn" onclick="showHistory()">查看成语历史</button>
+</div>
+
+<div class="modal" id="historyModal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeHistory()">&times;</span>
+        <h2>已消除的成语</h2>
+        <div id="idiomHistory"></div>
+    </div>
+</div>
+<div class="win-message" id="winMessage">
+    <h2>🎉 恭喜通关！</h2>
+    <p>共消除 <span id="finalScore">0</span> 个成语</p>
+    <button class="history-btn" onclick="resetGame()">再来一局</button>
+</div>
+
+<script src="idioms.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
