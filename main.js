@@ -70,19 +70,20 @@ function initGame(){
         const tile = document.createElement('div');
         tile.className = 'tile';
         tile.dataset.pos = pos;
-        /* 5 层叠放（第 4 最上层） */
+        /* 4 层叠放，每层都有不同的偏移 */
         for(let l=0; l<LAYERS_COUNT; l++){
             const layer = document.createElement('div');
             layer.className = 'layer';
             // Remove background color to let the background image show
             // layer.style.backgroundColor = LAYER_COLORS[l];
-            layer.style.zIndex = LAYERS_COUNT - l;   // 4 最上层
+            layer.style.zIndex = LAYERS_COUNT - l;   // layer 0 在最上层 (z-index: 4)
             // Start with a random char, then animate to final
             layer.textContent = layersChars[l][pos];
             layer.dataset.char = layersChars[l][pos];
             layer.dataset.layer = l;
-            if (l !== LAYERS_COUNT - 1) {
-                layer.style.display = 'none';
+            // 所有层都可见，但只有最上层可以交互
+            if (l !== 0) {
+                layer.style.pointerEvents = 'none';
             }
             tile.appendChild(layer);
         }
@@ -155,22 +156,31 @@ function initGame(){
 let pendingTile = null;
 function clickTile(tile, pos){
     const layers = tile.querySelectorAll('.layer');
-    // Find the topmost visible (not removed) layer: highest data-layer
+    // Find the topmost visible (not removed) layer: layer 0 should be on top
     const topLayer = Array.from(layers)
         .filter(l=>!l.classList.contains('removed'))
-        .sort((a,b)=>+b.dataset.layer-+a.dataset.layer)[0];
+        .sort((a,b)=>+a.dataset.layer-+b.dataset.layer)[0]; // 找到layer 0
     if(!topLayer) return;
+    
+    // 确保只有layer 0可以被点击
+    if(topLayer.dataset.layer != 0) return;
+    
     if(selectedTiles.length >= maxSelectedTiles){
         pendingTile = {tile, pos};
         showFullPopup();
         return;
     }
     topLayer.classList.add('removed');
-    // Show the next layer (next lower data-layer) if it exists
-    const nextLayer = Array.from(layers)
+    // Show the next layer (next higher data-layer) if it exists
+    const availableLayers = Array.from(layers)
         .filter(l=>!l.classList.contains('removed'))
-        .sort((a,b)=>+b.dataset.layer-+a.dataset.layer)[0];
-    if (nextLayer) nextLayer.style.display = '';
+        .sort((a,b)=>+a.dataset.layer-+b.dataset.layer);
+    
+    // 找到剩余层中最小的layer号作为下一层
+    const nextLayer = availableLayers[0];
+    if (nextLayer) {
+        nextLayer.style.pointerEvents = 'auto';
+    }
     undoStack.push({pos, layer: +topLayer.dataset.layer, char: topLayer.dataset.char});
     selectedTiles.push({char: topLayer.dataset.char});
     playBubbleSound();
@@ -185,11 +195,13 @@ function undo(){
     const layers = document.querySelectorAll(`.tile[data-pos="${last.pos}"] .layer`);
     const layer = Array.from(layers).find(l => +l.dataset.layer === last.layer);
     layer.classList.remove('removed');
-    // Hide the layer above (higher data-layer) if it exists
+    // Hide the layer above (lower data-layer) if it exists
     const aboveLayer = Array.from(layers)
-        .filter(l => +l.dataset.layer > last.layer && !l.classList.contains('removed'))
-        .sort((a,b)=>+a.dataset.layer-+b.dataset.layer)[0];
-    if (aboveLayer) aboveLayer.style.display = 'none';
+        .filter(l => +l.dataset.layer < last.layer && !l.classList.contains('removed'))
+        .sort((a,b)=>+b.dataset.layer-+a.dataset.layer)[0];
+    if (aboveLayer) {
+        aboveLayer.style.pointerEvents = 'none';
+    }
     selectedTiles = selectedTiles.filter(t=>t.char !== last.char);
     undoLeft--;
     updateUI();

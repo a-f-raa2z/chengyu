@@ -8,10 +8,10 @@
 }
 *{margin:0;padding:0;box-sizing:border-box;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
 body{min-height:100vh;background:linear-gradient(135deg,#e9e8e3 0%,#f2eee3 100%);display:flex;justify-content:center;align-items:center;padding:20px}
-.game-container{background:#fff;border-radius:20px;padding:20px;width:100%;max-width:400px;box-shadow:0 0px 0px rgba(0,0,0,.0)}
+.game-container{border-radius:20px;padding:20px;width:100%;max-width:400px;box-shadow:0 0px 0px rgba(0,0,0,.0)}
 h1{text-align:center;margin-bottom:10px;color:#333}
 .score{text-align:center;margin-bottom:15px;font-size:16px;color:#555}
-.tiles-container{position:relative;width:100%;aspect-ratio:1;margin-bottom:10px;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);gap:6px}
+.tiles-container{position:relative;width:100%;aspect-ratio:1;margin-bottom:10px;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);gap:6px;overflow:visible;padding:20px;border:1px solid transparent}
 .tile{position:relative;border-radius:8px;cursor:pointer;transition:transform .3s;user-select:none}
 .tile .layer{
   position:absolute;inset:0;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:bold;color:#000;
@@ -22,7 +22,19 @@ h1{text-align:center;margin-bottom:10px;color:#333}
   text-shadow:0 2px 6px #fff,0 0 2px #eeeeee;
 }
 
-.tile .layer.removed{opacity:0;pointer-events:none;transition:opacity .3s}
+/* 视觉错位效果 - 每一层有不同的偏移 */
+.tile .layer[data-layer="0"] { transform: translate(0px, 0px) !important; }
+.tile .layer[data-layer="1"] { transform: translate(5px, 5px) !important; }
+.tile .layer[data-layer="2"] { transform: translate(10px, 10px) !important; }
+.tile .layer[data-layer="3"] { transform: translate(15px, 15px) !important; }
+
+/* 生僻字页面的错位效果 */
+.layer-container[style*="z-index: 4"] { transform: translate(0px, 0px) !important; }
+.layer-container[style*="z-index: 3"] { transform: translate(5px, 5px) !important; }
+.layer-container[style*="z-index: 2"] { transform: translate(10px, 10px) !important; }
+.layer-container[style*="z-index: 1"] { transform: translate(15px, 15px) !important; }
+
+.tile .layer.removed{opacity:0 !important;pointer-events:none !important;transition:opacity .3s}
 .selected-words{display:flex;flex-wrap:wrap;gap:6px;min-height:50px;padding:10px;background:#f9f9f9;border-radius:10px;margin-bottom:15px}
 .selected-slot{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:2px dashed #bbb;background:#fff;border-radius:8px;box-sizing:border-box;transition:border-color .2s;}
 .selected-word{color:#667eea;padding:0;font-size:18px;min-width:0;text-align:center;background:none;display:flex;align-items:center;justify-content:center;border-radius:0;height:100%;width:100%;}
