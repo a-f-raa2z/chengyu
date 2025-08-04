@@ -82,9 +82,7 @@ function initGame(){
             layer.dataset.char = layersChars[l][pos];
             layer.dataset.layer = l;
             // 所有层都可见，但只有最上层可以交互
-            if (l !== 0) {
-                layer.style.pointerEvents = 'none';
-            }
+            layer.style.pointerEvents = (l === 0) ? 'auto' : 'none';
             tile.appendChild(layer);
         }
         tile.onclick = () => clickTile(tile, pos);
@@ -160,10 +158,7 @@ function clickTile(tile, pos){
     const topLayer = Array.from(layers)
         .filter(l=>!l.classList.contains('removed'))
         .sort((a,b)=>+a.dataset.layer-+b.dataset.layer)[0]; // 找到layer 0
-    if(!topLayer) return;
     
-    // 确保只有layer 0可以被点击
-    if(topLayer.dataset.layer != 0) return;
     
     if(selectedTiles.length >= maxSelectedTiles){
         pendingTile = {tile, pos};
@@ -177,10 +172,14 @@ function clickTile(tile, pos){
         .sort((a,b)=>+a.dataset.layer-+b.dataset.layer);
     
     // 找到剩余层中最小的layer号作为下一层
-    const nextLayer = availableLayers[0];
-    if (nextLayer) {
-        nextLayer.style.pointerEvents = 'auto';
-    }
+    const nextLayer = Array.from(layers)
+    .filter(l => !l.classList.contains('removed') && +l.dataset.layer > +topLayer.dataset.layer)
+    .sort((a, b) => +a.dataset.layer - +b.dataset.layer)[0];
+
+if (nextLayer) {
+    nextLayer.style.display = '';
+    nextLayer.style.pointerEvents = 'auto'; // 启用点击
+}
     undoStack.push({pos, layer: +topLayer.dataset.layer, char: topLayer.dataset.char});
     selectedTiles.push({char: topLayer.dataset.char});
     playBubbleSound();
