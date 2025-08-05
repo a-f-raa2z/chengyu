@@ -98,7 +98,7 @@ function initGame(){
         lastElim.style.textAlign = 'center';
         lastElim.style.fontSize = '18px';
         lastElim.style.color = '#764ba2';
-        lastElim.style.background = '#f3eaff';
+        lastElim.style.background = '#fff8ea';
         lastElim.style.borderRadius = '10px';
         lastElim.style.margin = '10px 0 15px 0';
         lastElim.style.padding = '8px 0';
@@ -208,20 +208,24 @@ function undo(){
 }
 
 /* 打乱：仅重排剩余未挖字符（同格内） */
-function shuffleTiles(){
-    if(shuffleLeft <= 0) return;
-    const remaining = [];
-    document.querySelectorAll('.layer:not(.removed)').forEach(l=>{
-        remaining.push(l.textContent);
-    });
-    /* Fisher-Yates 打乱 */
-    for(let i=remaining.length-1;i>0;i--){
-        const j=Math.floor(Math.random()*(i+1));[remaining[i],remaining[j]]=[remaining[j],remaining[i]];
+function shuffleTiles() {
+    if (shuffleLeft <= 0) return;
+
+    // 收集所有未被移除的层
+    const remainingLayers = Array.from(document.querySelectorAll('.layer:not(.removed)'));
+
+    // 获取所有字符
+    const remainingChars = remainingLayers.map(l => l.textContent);
+
+    // 打乱字符顺序
+    shuffleArray(remainingChars);
+
+    // 重新分配字符，并同步 textContent 和 dataset.char
+    for (let i = 0; i < remainingLayers.length; i++) {
+        remainingLayers[i].textContent = remainingChars[i];
+        remainingLayers[i].dataset.char = remainingChars[i];
     }
-    let idx=0;
-    document.querySelectorAll('.layer:not(.removed)').forEach(l=>{
-        l.textContent = remaining[idx++];
-    });
+
     shuffleLeft--;
     updateUI();
 }
